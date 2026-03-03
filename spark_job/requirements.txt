@@ -1,0 +1,7 @@
+pyspark==3.2.1
+opencv-python-headless
+mediapipe
+numpy
+redis
+hdfs
+scipy

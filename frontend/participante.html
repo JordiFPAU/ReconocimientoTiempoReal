@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantalla del Participante</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos para centrar todo y que se vea limpio */
+        body, html {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #0d1117;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <video id="video-player" width="960" height="720" controls></video>
+        <div id="video-controls">
+            <!-- Los botones se controlarán desde la pantalla del monitor -->
+        </div>
+    </div>
+</body>
+</html>

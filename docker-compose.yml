@@ -1,0 +1,110 @@
+# La directiva 'version' ya no es necesaria en las versiones modernas de Docker Compose.
+# version: '3.8'
+
+networks:
+  app-net:
+
+volumes:
+  hadoop_namenode_data:
+  hadoop_datanode_data:
+
+services:
+  # --- SECCIÓN HADOOP ---
+  # Se mantiene para cumplir el requisito de usar HDFS o Spark.
+  # No se usa en el flujo en tiempo real, pero está disponible.
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    networks:
+      - app-net
+    volumes:
+      - hadoop_namenode_data:/hadoop/dfs/name
+    environment:
+      - CLUSTER_NAME=test
+      - HDFS_NAMENODE_FORMAT=true
+    ports:
+      - "9870:9870"
+      - "8020:8020"
+    healthcheck:
+      test: ["CMD", "hdfs", "dfsadmin", "-report"]
+      interval: 15s
+      timeout: 15s
+      retries: 10
+      start_period: 30s
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    networks:
+      - app-net
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - hadoop_datanode_data:/hadoop/dfs/data
+    environment:
+      - SERVICE_PRECONDITION=namenode:8020
+    ports:
+      - "9864:9864"
+
+    # --- SERVICIO DE PROCESAMIENTO CON SPARK STREAMING ---
+  processing_service:
+    build:
+      context: ./spark_job
+    # No necesitamos un nombre de imagen específico si lo construimos desde el contexto
+    # image: taller2/spark-streaming-processor 
+    container_name: processing_service
+    networks:
+      - app-net
+    depends_on:
+      redis:
+        condition: service_started
+    volumes:
+      - ./spark_job:/app
+    # --- ¡ESTE ES EL CAMBIO CLAVE! ---
+    # Eliminamos el comando de spark-submit y dejamos que el Dockerfile
+    # se encargue con su CMD. Si prefieres ser explícito, puedes usar:
+    # command: ["python3", "/app/process_frames_spark.py"]
+    tty: true # Mantenemos tty para ver los logs fácilmente
+
+  # --- SERVICIOS DE APOYO ---
+  redis:
+    image: redis:6.2-alpine
+    container_name: redis
+    networks:
+      - app-net
+    ports:
+      - "6379:6379"
+
+  # --- SERVICIOS PERSONALIZADOS ---
+  ingest_service:
+    build:
+      context: ./ingest_service
+    container_name: ingest_service
+    networks:
+      - app-net
+    ports:
+      - "8001:8000"
+    depends_on:
+      - redis
+
+  results_service:
+    build:
+      context: ./results_service
+    container_name: results_service
+    networks:
+      - app-net
+    ports:
+      - "8002:8000"
+    depends_on:
+      - redis
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    networks:
+      - app-net
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html

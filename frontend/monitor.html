@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Monitoreo de Atención</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h1>Panel de Monitoreo de Atención</h1>
+
+    <!-- Panel de Control Principal -->
+    <div class="main-container">
+        <div class="webcam-section">
+            <h2>Panel de Control y Cámaras</h2>
+            <video id="webcam-feed" width="400" height="300" autoplay muted></video>
+            
+            <h3>Cámara de Depuración (Lo que ve el Sistema)</h3>
+            <img id="debug-feed" width="400" height="300" style="border: 2px solid #3498db; background: #2c3e50;" alt="Esperando datos...">
+
+            <p><strong>Personas Detectadas:</strong> <span id="person-count">0</span></p>
+            <p><strong>Estado:</strong> <span id="status">Esperando...</span></p>
+            
+            <h3>Nivelador de Concentración General</h3>
+            <div class="concentration-gauge">
+                <div id="gauge-bar" class="gauge-bar-inner"></div>
+            </div>
+            <p><strong>Concentración Promedio:</strong> <span id="concentration-level">0%</span></p>
+        </div>
+
+        <div class="video-section">
+            <h2>Controles de Sesión</h2>
+            <!-- ¡NUEVO BOTÓN PARA LANZAR LA PANTALLA SECUNDARIA! -->
+            <button id="launch-button" onclick="launchParticipantWindow()">Lanzar Pantalla de Participante</button>
+            
+            <div id="video-controls" style="display: none;"> <!-- Oculto hasta que se lance la ventana -->
+                <h3>Selecciona un video:</h3>
+                <button onclick="playVideo('1.mp4')">Video 1</button>
+                <button onclick="playVideo('2.mp4')">Video 2</button>
+                <button onclick="playVideo('3.mp4')">Video 3</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE RESULTADOS MODIFICADA PARA EL HISTORIAL POR VIDEO -->
+    <div class="results-section">
+        <h2>Historial de Resultados de Todas las Sesiones</h2>
+        <div id="results-history">
+            <p id="initial-message">Aún no hay resultados. Lanza la pantalla del participante y reproduce un video.</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

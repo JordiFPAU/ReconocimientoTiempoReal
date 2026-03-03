@@ -1,0 +1,5 @@
+# Contenido para results_service/requirements.txt
+fastapi
+uvicorn
+redis[hiredis]
+websockets # <--- ¡LA LÍNEA MÁGICA!
